@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>在庫管理システム スタンダードプラン | ¥2,980</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <!-- ヘッダー -->
+    <header class="header">
+        <div class="header-content">
+            <div class="logo">
+                <i class="fas fa-boxes"></i>
+                <span>在庫管理システム</span>
+                <span class="plan-badge">スタンダード</span>
+            </div>
+            <div class="header-info">
+                <span class="product-count">商品数: <strong id="productCount">0</strong> / 1,000</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- ナビゲーション -->
+    <nav class="nav">
+        <button class="nav-btn active" data-page="dashboard">
+            <i class="fas fa-chart-line"></i>
+            <span>ダッシュボード</span>
+        </button>
+        <button class="nav-btn" data-page="products">
+            <i class="fas fa-box"></i>
+            <span>商品管理</span>
+        </button>
+        <button class="nav-btn" data-page="categories">
+            <i class="fas fa-tags"></i>
+            <span>カテゴリ管理</span>
+        </button>
+        <button class="nav-btn" data-page="stock">
+            <i class="fas fa-exchange-alt"></i>
+            <span>在庫変更</span>
+        </button>
+        <button class="nav-btn" data-page="history">
+            <i class="fas fa-history"></i>
+            <span>在庫履歴</span>
+        </button>
+    </nav>
+
+    <!-- メインコンテンツ -->
+    <main class="main-content">
+        <!-- ダッシュボード -->
+        <div id="dashboardPage" class="page active">
+            <div class="page-header">
+                <h1><i class="fas fa-chart-line"></i> ダッシュボード</h1>
+            </div>
+
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-icon" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+                        <i class="fas fa-box"></i>
+                    </div>
+                    <div class="stat-info">
+                        <div class="stat-label">総商品数</div>
+                        <div class="stat-value" id="statTotalProducts">0</div>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-icon" style="background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);">
+                        <i class="fas fa-layer-group"></i>
+                    </div>
+                    <div class="stat-info">
+                        <div class="stat-label">総在庫数</div>
+                        <div class="stat-value" id="statTotalStock">0</div>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-icon" style="background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);">
+                        <i class="fas fa-yen-sign"></i>
+                    </div>
+                    <div class="stat-info">
+                        <div class="stat-label">総在庫金額</div>
+                        <div class="stat-value" id="statTotalValue">¥0</div>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-icon" style="background: linear-gradient(135deg, #fa709a 0%, #fee140 100%);">
+                        <i class="fas fa-exclamation-triangle"></i>
+                    </div>
+                    <div class="stat-info">
+                        <div class="stat-label">在庫アラート</div>
+                        <div class="stat-value" id="statAlerts">0</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="dashboard-grid">
+                <div class="card">
+                    <div class="card-header">
+                        <h3><i class="fas fa-exclamation-triangle"></i> 在庫アラート</h3>
+                    </div>
+                    <div class="card-body">
+                        <div id="alertsList"></div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h3><i class="fas fa-history"></i> 最近の取引</h3>
+                    </div>
+                    <div class="card-body">
+                        <div id="recentTransactions"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <h3><i class="fas fa-tags"></i> カテゴリ別在庫状況</h3>
+                </div>
+                <div class="card-body">
+                    <div id="categoryStats"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 商品管理 -->
+        <div id="productsPage" class="page">
+            <div class="page-header">
+                <h1><i class="fas fa-box"></i> 商品管理</h1>
+                <div class="header-actions">
+                    <button class="btn btn-secondary" onclick="exportCSV()">
+                        <i class="fas fa-download"></i> CSVエクスポート
+                    </button>
+                    <button class="btn btn-secondary" onclick="document.getElementById('csvImport').click()">
+                        <i class="fas fa-upload"></i> CSV一括登録
+                    </button>
+                    <input type="file" id="csvImport" accept=".csv" style="display:none" onchange="importCSV(event)">
+                    <button class="btn btn-primary" onclick="openProductModal()">
+                        <i class="fas fa-plus"></i> 新規商品登録
+                    </button>
+                </div>
+            </div>
+
+            <div class="filters">
+                <div class="search-box">
+                    <i class="fas fa-search"></i>
+                    <input type="text" id="productSearch" placeholder="商品名・SKUで検索...">
+                </div>
+                <select id="categoryFilter" class="filter-select">
+                    <option value="">すべてのカテゴリ</option>
+                </select>
+                <select id="stockFilter" class="filter-select">
+                    <option value="">すべて</option>
+                    <option value="alert">在庫アラート</option>
+                    <option value="out">在庫切れ</option>
+                </select>
+            </div>
+
+            <div class="card">
+                <div class="card-body">
+                    <div class="table-container">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>SKU</th>
+                                    <th>商品名</th>
+                                    <th>カテゴリ</th>
+                                    <th>単価</th>
+                                    <th>在庫数</th>
+                                    <th>状態</th>
+                                    <th>操作</th>
+                                </tr>
+                            </thead>
+                            <tbody id="productsTableBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- カテゴリ管理 -->
+        <div id="categoriesPage" class="page">
+            <div class="page-header">
+                <h1><i class="fas fa-tags"></i> カテゴリ管理</h1>
+                <button class="btn btn-primary" onclick="openCategoryModal()">
+                    <i class="fas fa-plus"></i> 新規カテゴリ作成
+                </button>
+            </div>
+
+            <div class="card">
+                <div class="card-body">
+                    <div class="categories-grid" id="categoriesGrid"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 在庫変更 -->
+        <div id="stockPage" class="page">
+            <div class="page-header">
+                <h1><i class="fas fa-exchange-alt"></i> 在庫変更</h1>
+            </div>
+
+            <div class="card">
+                <div class="card-body">
+                    <form id="stockChangeForm" class="form-grid">
+                        <div class="form-group full-width">
+                            <label>商品選択</label>
+                            <select id="stockProductSelect" required>
+                                <option value="">商品を選択してください</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label>現在の在庫数</label>
+                            <input type="text" id="currentStock" readonly>
+                        </div>
+
+                        <div class="form-group">
+                            <label>処理タイプ</label>
+                            <select id="transactionType" required>
+                                <option value="入庫">入庫（在庫を追加）</option>
+                                <option value="出庫">出庫（在庫を減らす）</option>
+                                <option value="調整">調整（在庫数を設定）</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label>数量</label>
+                            <input type="number" id="stockQuantity" min="1" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label>変更後の在庫数</label>
+                            <input type="text" id="newStock" readonly>
+                        </div>
+
+                        <div class="form-group full-width">
+                            <label>備考</label>
+                            <textarea id="stockNote" rows="3" placeholder="備考を入力..."></textarea>
+                        </div>
+
+                        <div class="form-actions full-width">
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-check"></i> 在庫変更を実行
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- 在庫履歴 -->
+        <div id="historyPage" class="page">
+            <div class="page-header">
+                <h1><i class="fas fa-history"></i> 在庫履歴</h1>
+            </div>
+
+            <div class="filters">
+                <select id="historyTypeFilter" class="filter-select">
+                    <option value="">すべての取引</option>
+                    <option value="入庫">入庫</option>
+                    <option value="出庫">出庫</option>
+                    <option value="調整">調整</option>
+                </select>
+            </div>
+
+            <div class="card">
+                <div class="card-body">
+                    <div class="table-container">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>日時</th>
+                                    <th>商品名</th>
+                                    <th>取引タイプ</th>
+                                    <th>数量</th>
+                                    <th>変更前</th>
+                                    <th>変更後</th>
+                                    <th>備考</th>
+                                </tr>
+                            </thead>
+                            <tbody id="historyTableBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- 商品モーダル -->
+    <div id="productModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="productModalTitle">新規商品登録</h2>
+                <button class="modal-close" onclick="closeProductModal()">&times;</button>
+            </div>
+            <form id="productForm">
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label>商品コード (SKU) <span class="required">*</span></label>
+                        <input type="text" id="productSku" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label>商品名 <span class="required">*</span></label>
+                        <input type="text" id="productName" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label>カテゴリ <span class="required">*</span></label>
+                        <select id="productCategory" required></select>
+                    </div>
+
+                    <div class="form-group">
+                        <label>単価 <span class="required">*</span></label>
+                        <input type="number" id="productPrice" min="0" step="0.01" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label>在庫数 <span class="required">*</span></label>
+                        <input type="number" id="productStock" min="0" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label>最小在庫レベル（アラート）<span class="required">*</span></label>
+                        <input type="number" id="productMinStock" min="0" required>
+                    </div>
+
+                    <div class="form-group full-width">
+                        <label>商品説明</label>
+                        <textarea id="productDescription" rows="3"></textarea>
+                    </div>
+                </div>
+
+                <div class="form-actions">
+                    <button type="button" class="btn btn-secondary" onclick="closeProductModal()">キャンセル</button>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-save"></i> 保存
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- カテゴリモーダル -->
+    <div id="categoryModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="categoryModalTitle">新規カテゴリ作成</h2>
+                <button class="modal-close" onclick="closeCategoryModal()">&times;</button>
+            </div>
+            <form id="categoryForm">
+                <div class="form-grid">
+                    <div class="form-group full-width">
+                        <label>カテゴリ名 <span class="required">*</span></label>
+                        <input type="text" id="categoryName" required>
+                    </div>
+
+                    <div class="form-group full-width">
+                        <label>説明</label>
+                        <textarea id="categoryDescription" rows="2"></textarea>
+                    </div>
+
+                    <div class="form-group full-width">
+                        <label>カラー <span class="required">*</span></label>
+                        <div class="color-picker">
+                            <input type="color" id="categoryColor" value="#3b82f6" required>
+                            <span id="colorValue">#3b82f6</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-actions">
+                    <button type="button" class="btn btn-secondary" onclick="closeCategoryModal()">キャンセル</button>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-save"></i> 保存
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="js/main.js"></script>
+</body>
+</html>
